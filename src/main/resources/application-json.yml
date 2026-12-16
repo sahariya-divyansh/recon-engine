@@ -1,0 +1,5 @@
+# Machine-readable logs (Elastic Common Schema) for log shippers. Enabled in Docker.
+logging:
+  structured:
+    format:
+      console: ecs

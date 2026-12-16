@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: recon-engine
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/recon}
+    username: ${DB_USER:recon}
+    password: ${DB_PASSWORD:recon}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      connection-timeout: 5000
+      # Workers hold no connection across network calls, so a small pool goes a long way.
+      pool-name: recon-pool
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 1GB
+      max-request-size: 1GB
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus, metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: recon-engine
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+recon:
+  matching:
+    settlement-window-days: 1
+    fuzzy-time-window: 15m
+    classify-batch-size: 2000
+  payments:
+    status-check-base: 30s
+    status-check-max: 10m
+    status-check-max-attempts: 8
+  refunds:
+    batch-size: 50
+    max-attempts: 8
+    lease: 60s
+    bank-timeout: 10s
+  workers:
+    enabled: true
+  schedule:
+    # Reconcile the previous day at 06:17 IST. "-" disables.
+    daily-run-cron: "0 17 6 * * *"
+  # Development users only. In production, authenticate against the company identity provider.
+  security:
+    users:
+      - username: merchant
+        password: "{noop}merchant"
+        roles: [MERCHANT]
+      - username: switch
+        password: "{noop}switch"
+        roles: [SWITCH]
+      - username: operator
+        password: "{noop}operator"
+        roles: [OPERATOR]
+      - username: supervisor
+        password: "{noop}supervisor"
+        roles: [OPERATOR, SUPERVISOR]
+      - username: admin
+        password: "{noop}admin"
+        roles: [OPERATOR, SUPERVISOR, ADMIN]
