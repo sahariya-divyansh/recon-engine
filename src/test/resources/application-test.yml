@@ -1,0 +1,18 @@
+recon:
+  workers:
+    enabled: false
+  schedule:
+    daily-run-cron: "-"
+  matching:
+    classify-batch-size: 500
+  refunds:
+    lease: 2s
+    bank-timeout: 1s
+    backoff-base: 10ms
+    backoff-max: 200ms
+    max-attempts: 60
+  simulator:
+    # The live switch always times out in tests, so payment states are driven by explicit callbacks.
+    switch-success-rate: 0
+    switch-failure-rate: 0
+    output-dir: target/generated
